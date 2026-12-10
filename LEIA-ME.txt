@@ -1,0 +1,25 @@
+MERCADO360 | BI FINANCEIRO WEB - DISTRIBUICAO PORTATIL
+
+Este pacote inclui o runtime Python 3.14.11 para Windows x64 e as bibliotecas necessarias. Nao exige instalacao separada do Python nem acesso a internet para instalar dependencias. O inicializador usa diretamente os caminhos UNC, sem mapear unidade.
+
+COMO EXECUTAR
+1. Extraia todo o ZIP para uma pasta local ou compartilhamento UNC. Nao execute dentro do ZIP.
+2. De dois cliques em Executar_Dashboard.vbs para iniciar sem abrir uma janela de comando. O arquivo .bat tambem pode ser usado, mas o Windows pode mostrar o terminal por um instante.
+3. O navegador mostra "O painel esta carregando" e abre o BI Financeiro quando o servidor local fica pronto.
+4. Entre com o usuário e a senha numérica do App Gestão. No menu lateral, use Sair da conta para bloquear a sessão ou Encerrar aplicativo para fechar o servidor.
+
+Se a inicializacao falhar, consulte os registros em %LOCALAPPDATA%\Mercado360\BI_Financeiro_Web\Logs\launcher.log, bootstrap.log e streamlit.log.
+
+CONEXAO ORACLE
+O app usa o conector do App Gestao e carrega em modo somente leitura as configuracoes locais em %APPDATA%\RotinaEstoque\rotina.db, incluindo a senha protegida pelo DPAPI do Windows. A senha DPAPI so pode ser aberta pelo mesmo usuario do Windows nesta maquina. Em outro cliente, configure o App Gestao no usuario Windows que executara o painel. A conexao nao aparece na tela de login; a configuracao Oracle fica no painel lateral apos autenticacao e somente para perfil ADMIN. Os demais usuarios usam a conexao interna sem ver os parametros.
+
+A conexao Oracle pode exigir Oracle Instant Client conforme a versao do banco e o modo ja configurado no App Gestao. O runtime Python esta incluido; o Instant Client Oracle nao faz parte deste pacote.
+
+LOJAS E INTERFACE
+O painel permite selecionar varias lojas simultaneamente; todas as lojas disponíveis ficam selecionadas inicialmente. O modo minimal do Streamlit oculta a barra e as opções de desenvolvedor, incluindo Deploy.
+
+TELAS E ACESSO
+O menu segue o relatório gerencial: Dashboard Geral, Fluxo de Caixa Gerencial, Fluxo de Caixa Gráfico, DRE Analítico, DRE Gráfico e A Pagar e Receber. Inconsistências Financeiras também está disponível. A tela de login, troca de senha e recuperação por e-mail usam as contas compartilhadas do App Gestão. A autenticação central precisa estar inicializada pelo App Gestão; este BI não cria tabelas nem contas.
+
+VIEWS
+O app consulta VW_M360_FIN_FLUXO_CAIXA, VW_M360_FIN_FLUXO_BASE e VW_M360_FIN_INCONSISTENCIAS. Se necessario, instale os scripts em sql e conceda SELECT ao usuario Oracle. O pacote nao executa DDL. A recuperação de senha usa a configuração SMTP já feita no App Gestão.

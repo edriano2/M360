@@ -1,0 +1,4 @@
+streamlit==1.59.2
+pandas==2.3.3
+plotly==6.9.0
+oracledb==3.4.2

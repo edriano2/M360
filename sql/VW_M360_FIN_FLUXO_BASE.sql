@@ -1,0 +1,58 @@
+-- Visao base da nova Visao Executiva Financeira.
+-- Executar no schema que possui TAB_FLUXO ou em schema com sinonimos/permissoes.
+-- O resultado preserva o grao de TAB_FLUXO: uma linha por lancamento/parcela.
+-- Nao filtra por periodo, loja, quitacao ou inatividade; os filtros ficam nas
+-- consultas parametrizadas da aplicacao.
+--
+
+CREATE OR REPLACE VIEW VW_M360_FIN_FLUXO_BASE AS
+SELECT
+    F.NUM_REGISTRO,
+    F.COD_LOJA,
+    L.DES_LOJA,
+
+    F.TIPO_CONTA,
+    F.TIPO_PARCEIRO,
+    F.COD_PARCEIRO,
+    CASE
+        WHEN F.TIPO_PARCEIRO = 1 THEN COALESCE(NULLIF(TRIM(FORN.DES_FANTASIA), ''), FORN.DES_FORNECEDOR)
+        ELSE F.DES_PARCEIRO
+    END AS DES_PARCEIRO,
+
+    F.COD_CATEGORIA,
+    C.DES_CATEGORIA,
+    C.TIPO_CATEGORIA,
+    C.TIPO_FLUXO,
+    C.FLG_INATIVO AS FLG_CATEGORIA_INATIVA,
+
+    F.DTA_EMISSAO,
+    F.DTA_VENCIMENTO,
+    F.DTA_PGTO,
+    F.DTA_QUITADA,
+    F.DTA_PREVISTA_PGTO,
+    F.FLG_QUITADO,
+    F.FLG_PREVISAO,
+    F.FLG_INATIVO,
+
+    F.NUM_PARCELA,
+    F.QTD_PARCELA,
+    F.NUM_DOCTO,
+    CAST(NVL(F.VAL_PARCELA, 0) AS NUMBER(18,4)) AS VAL_PARCELA
+
+FROM TAB_FLUXO F
+LEFT JOIN TAB_LOJA L
+       ON L.COD_LOJA = F.COD_LOJA
+LEFT JOIN TAB_CATEGORIA C
+       ON C.COD_CATEGORIA = F.COD_CATEGORIA
+LEFT JOIN TAB_FORNECEDOR FORN
+       ON F.TIPO_PARCEIRO = 1
+      AND FORN.COD_FORNECEDOR = F.COD_PARCEIRO
+WITH READ ONLY;
+
+-- Checagem curta depois de criar a view:
+-- SELECT COUNT(*) FROM VW_M360_FIN_FLUXO_BASE;
+-- SELECT COD_LOJA, COUNT(*) AS LINHAS, SUM(VAL_PARCELA) AS VALOR
+--   FROM VW_M360_FIN_FLUXO_BASE
+--  WHERE COD_LOJA = 1
+--  GROUP BY COD_LOJA;
+
